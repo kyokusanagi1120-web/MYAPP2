@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每日骨肉解剖排程 · Body 3D 學習助手</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              950: '#070d19',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 自訂捲軸與微動畫 */
+    body {
+      background-color: #070d19;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes toastSlideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    .toast-enter {
+      animation: toastSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-teal-500/30 selection:text-teal-200">
+
+  <!-- 背景裝飾光暈 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-32 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6">
+
+    <!-- ==================== 1. 頂部進度儀表板 ==================== -->
+    <header class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- 品牌與標題 -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20 shrink-0">
+            <!-- 骨骼/人體脈衝圖示 -->
+            <svg class="w-7 h-7 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0-15a2.5 2.5 0 110-5 2.5 2.5 0 010 5zm0 15a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM6.5 9.5h11M7.5 14.5h9" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">每日骨肉解剖排程</h1>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                Body 3D 學習助手
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              一天認識 1 塊骨骼 ＋ 1 條肌肉，30 天建立摸得到的立體身體地圖
+            </p>
+          </div>
+        </div>
+
+        <!-- 常駐一鍵開啟 Body 3D 按鈕 -->
+        <div class="flex items-center gap-3">
+          <a
+            href="https://body.lab0.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 active:scale-[0.98] text-slate-950 font-semibold text-sm transition shadow-lg shadow-teal-500/20"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
+            一鍵開啟 Body 3D 網站
+          </a>
+        </div>
+      </div>
+
+      <!-- 進度條、連續天數與快速搜尋 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-5 pt-5 border-t border-slate-800/80 items-center">
+        <!-- 總學習進度 -->
+        <div class="lg:col-span-5 space-y-2">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-slate-300 font-medium">30 天總學習進度</span>
+            <span id="progressText" class="font-bold text-teal-400">已完成 0 / 30 天 (0%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+            <div
+              id="progressBar"
+              class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-500"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 連續打卡天數 -->
+        <div class="lg:col-span-3 flex items-center gap-3 bg-slate-800/60 border border-slate-700/60 rounded-xl px-4 py-2.5">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 011.925-3.545 3.75 3.75 0 013.255 3.717z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">目前連續打卡</div>
+            <div class="text-base font-bold text-amber-400"><span id="streakCount">0</span> 天</div>
+          </div>
+        </div>
+
+        <!-- 症狀/部位快速搜尋 -->
+        <div class="lg:col-span-4 relative">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              id="quickSearchInput"
+              type="text"
+              placeholder="搜尋症狀或部位（如：落枕、下背、小腿）"
+              class="w-full pl-10 pr-9 py-2.5 bg-slate-950/80 border border-slate-700/80 focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20 rounded-xl text-sm text-slate-100 placeholder-slate-500 outline-none transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white rounded-lg"
+              aria-label="清除搜尋"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <!-- 搜尋即時下拉結果 -->
+          <div
+            id="searchDropdown"
+            class="hidden absolute left-0 right-0 mt-2 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-64 overflow-y-auto z-40 divide-y divide-slate-800"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. 今日學習任務焦點卡片 ==================== -->
+    <main id="focusCard" class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6">
+      <!-- 頂部標籤與前後切換 -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="focusDayBadge" class="px-3 py-1 rounded-lg bg-teal-500/20 text-teal-300 border border-teal-500/30 font-bold text-sm tracking-wide">
+            Day 1
+          </span>
+          <span id="focusZoneBadge" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
+            頭頸區 · 第 1 週
+          </span>
+          <span id="focusStatusBadge" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+            ✓ 已完成打卡
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="prevDayBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition disabled:opacity-40"
+          >
+            ← 上一天
+          </button>
+          <button
+            id="nextDayBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition disabled:opacity-40"
+          >
+            下一天 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 今日骨骼與肌肉主標題 + 複製與連動 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 今日骨骼 -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-amber-400/90 uppercase tracking-wider flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              今日骨骼
+            </div>
+            <h2 id="focusBoneName" class="text-lg sm:text-xl font-bold text-white mt-1 truncate">鎖骨</h2>
+          </div>
+          <button
+            id="copyBoneBtn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-medium border border-slate-700 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            複製
+          </button>
+        </div>
+
+        <!-- 今日肌肉 -->
+        <div class="bg-slate-950/70 border border-teal-500/30 rounded-xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-teal-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+              今日肌肉
+            </div>
+            <h2 id="focusMuscleName" class="text-lg sm:text-xl font-bold text-white mt-1 truncate">胸鎖乳突肌</h2>
+          </div>
+          <button
+            id="copyMuscleBtn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-medium border border-slate-700 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            複製
+          </button>
+        </div>
+      </div>
+
+      <!-- 主連動按鈕 + Body 3D 操作提示標籤 -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-teal-500/10 via-slate-900 to-slate-900 border border-teal-500/25 rounded-xl p-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400 font-medium mr-1">Body 3D 操作建議：</span>
+          <span id="hintLayers" class="px-2.5 py-1 rounded-md bg-slate-800/90 text-teal-300 border border-slate-700">
+            圖層：骨骼＋肌肉
+          </span>
+          <span id="hintZone" class="px-2.5 py-1 rounded-md bg-slate-800/90 text-amber-300 border border-slate-700">
+            分區：頭頸
+          </span>
+          <span id="hintView" class="px-2.5 py-1 rounded-md bg-slate-800/90 text-sky-300 border border-slate-700">
+            視角：側面 / ¾ 視角
+          </span>
+        </div>
+
+        <button
+          id="copyAndGoBtn"
+          type="button"
+          class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-sm transition shadow-lg shadow-teal-500/25 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+          </svg>
+          複製今日肌肉並前往 Body 3D
+        </button>
+      </div>
+
+      <!-- 四大核心學習卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 卡片 1：起止點速記 -->
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-2">
+          <div class="flex items-center gap-2 text-teal-400 font-semibold text-sm">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+            </svg>
+            起止點速記（從哪連到哪）
+          </div>
+          <p id="focusOriginInsertion" class="text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 卡片 2：身體觸診與動作體驗 -->
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-2">
+          <div class="flex items-center gap-2 text-sky-400 font-semibold text-sm">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 10-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 013.15 0v1.5m-3.15 0l.075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 013.15 0V15M6.9 7.575a1.575 1.575 0 10-3.15 0v8.175a6.75 6.75 0 006.75 6.75h2.018a5.25 5.25 0 003.712-1.538l1.732-1.732a5.25 5.25 0 001.538-3.712l.003-2.024a.668.668 0 01.198-.471 1.575 1.575 0 10-2.228-2.228 3.818 3.818 0 00-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0116.35 15" />
+            </svg>
+            身體觸診與動作體驗
+          </div>
+          <p id="focusPalpation" class="text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 卡片 3：常見緊繃與痠痛點 -->
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-2">
+          <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            常見緊繃與痠痛點（呼應酸痛標記）
+          </div>
+          <p id="focusPain" class="text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 卡片 4：4 步驟互動檢核表 -->
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              每日 5 分鐘四步驟檢核
+            </div>
+            <span id="checklistProgress" class="text-xs text-slate-400 font-medium">0 / 4</span>
+          </div>
+          <div id="checklistContainer" class="space-y-2">
+            <!-- 由 JS 動態渲染 4 個檢核項 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 個人體感筆記 + 完成今日打卡按鈕 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 items-end">
+        <div class="lg:col-span-8 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="personalNote" class="text-xs sm:text-sm font-medium text-slate-300">
+              個人體感筆記（記錄摸起來的感覺、哪一側比較緊）
+            </label>
+            <span id="noteSaveStatus" class="text-xs text-teal-400/80 opacity-0 transition-opacity">已自動儲存</span>
+          </div>
+          <textarea
+            id="personalNote"
+            rows="2"
+            placeholder="例如：右邊比左邊緊很多，轉頭時特別明顯..."
+            class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-slate-700/80 focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20 rounded-xl text-sm text-slate-100 placeholder-slate-500 outline-none transition resize-none"
+          ></textarea>
+        </div>
+
+        <div class="lg:col-span-4">
+          <button
+            id="toggleCompleteBtn"
+            type="button"
+            class="w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base transition active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg"
+          >
+            <!-- 由 JS 動態更新樣式與文字 -->
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 3. 完整 30 天排程清單 ==================== -->
+    <section class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">完整 30 天「每日一骨一肌」排程</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">點擊任意一天即可切換學習內容，隨時依當天痠痛部位插隊學習</p>
+        </div>
+        <div id="scheduleCountLabel" class="text-xs font-medium text-slate-400 bg-slate-800/80 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+          顯示 30 天
+        </div>
+      </div>
+
+      <!-- 分區篩選標籤 -->
+      <div id="filterTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- 30 天網格清單 -->
+      <div id="scheduleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="text-center text-xs text-slate-500 pb-6">
+      所有學習進度、檢核表與個人筆記皆自動儲存在您的瀏覽器本機（localStorage） · 搭配
+      <a href="https://body.lab0.app/" target="_blank" rel="noopener noreferrer" class="text-teal-400 hover:underline">body.lab0.app</a>
+      使用效果最佳
+    </footer>
+  </div>
+
+  <!-- Toast 通知元件 -->
+  <div
+    id="toastEl"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] sm:max-w-md px-4 py-3 rounded-xl bg-slate-800 border border-teal-500/50 text-slate-100 text-sm font-medium shadow-2xl flex items-center gap-2.5"
+  >
+    <span class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 完整 30 天「每日一骨一肌」解剖排程資料庫
+     * =========================================================================
+     */
+    const SCHEDULE_DATA = [
+      // ---------------- 第 1 週：頭頸區 ----------------
+      {
+        day: 1,
+        week: '第 1 週',
+        zone: '頭頸',
+        bone: '鎖骨',
+        muscle: '胸鎖乳突肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸',
+        hintView: '側面 / ¾ 視角',
+        originInsertion: '下方起於胸骨柄與鎖骨內側端，斜向上後方延伸，止於耳後方的顳骨乳突（呈明顯 V 字條索狀）。',
+        palpation: '將頭轉向右側並微微低頭，用左手就能在脖子左前方摸到一條明顯凸起、像粗繩索一樣的肌肉，一路連到鎖骨。',
+        pain: '低頭滑手機、烏龜頸最常緊繃；過緊常引發落枕、轉頭卡住、甚至額頭或耳周的緊縮型頭痛。',
+        keywords: ['落枕', '低頭', '烏龜頸', '頭痛', '脖子', '頸部', '鎖骨', '胸鎖乳突肌']
+      },
+      {
+        day: 2,
+        week: '第 1 週',
+        zone: '頭頸',
+        bone: '肩胛骨',
+        muscle: '上斜方肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸',
+        hintView: '背面 / ¾ 視角',
+        originInsertion: '起於後腦勺枕骨與頸部韌帶，向外下方扇形展開，止於鎖骨外側與肩胛骨的肩峰。',
+        palpation: '用右手搭在左肩與脖子交界處，做「聳肩」動作，手掌下立刻變硬鼓起的那塊肉就是上斜方肌。',
+        pain: '上班族與壓力大時最常「肩膀硬邦邦」的元兇，容易造成肩頸僵硬、聳肩代償與膏肓上方痠脹。',
+        keywords: ['肩頸', '聳肩', '肩膀硬', '壓力', '肩胛骨', '斜方肌', '痠痛']
+      },
+      {
+        day: 3,
+        week: '第 1 週',
+        zone: '頭頸',
+        bone: '頸椎',
+        muscle: '提肩胛肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸',
+        hintView: '背面 / 側面視角',
+        originInsertion: '起於第 1～4 節頸椎的橫突，筆直向下延伸，止於肩胛骨的「上內角」。',
+        palpation: '先摸到脖子後方兩側，再往肩胛骨最內上方角落深壓；做「低頭看腋下」時會感覺它被拉長，聳肩時會收縮。',
+        pain: '急性「落枕」的頭號嫌疑犯！常表現為脖子轉向某一邊就劇烈刺痛，或肩胛骨內上角有一個按了很酸的點。',
+        keywords: ['落枕', '脖子痛', '轉頭痛', '頸椎', '提肩胛肌', '肩胛骨']
+      },
+      {
+        day: 4,
+        week: '第 1 週',
+        zone: '頭頸',
+        bone: '枕骨',
+        muscle: '枕下肌群',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸',
+        hintView: '背面（隱藏淺層肌）',
+        originInsertion: '藏在後頸最深層，連接後腦勺底部的枕骨與第 1、2 節頸椎（寰椎與樞椎），共四對細小肌肉。',
+        palpation: '雙手大拇指按在後腦勺正下方凹陷處（風池穴附近），輕微做「點頭說 Yes」與左右微轉眼球，能感受到指腹下細微的跳動。',
+        pain: '長期盯螢幕、抬下巴看電腦極易緊繃，常引起後腦勺脹痛、眼窩深處痠痛與偏頭痛。',
+        keywords: ['偏頭痛', '後腦勺', '眼睛痠', '盯螢幕', '枕骨', '枕下肌群', '頭暈']
+      },
+      {
+        day: 5,
+        week: '第 1 週',
+        zone: '頭頸',
+        bone: '下頷骨',
+        muscle: '咬肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸',
+        hintView: '側面 / 正面視角',
+        originInsertion: '起於臉頰外側的顴骨弓，垂直向下延伸，厚實地附著在下頷骨（下巴骨）的外側角。',
+        palpation: '將手指放在耳朵前方、臉頰下緣，用力咬緊後排牙齒，立刻會摸到一塊結實鼓起的方塊狀肌肉。',
+        pain: '夜間磨牙、壓力大習慣咬牙切齒者極度緊繃，會導致顳顎關節卡響、張口受限與太陽穴頭痛。',
+        keywords: ['磨牙', '咬牙', '下巴痛', '顳顎關節', '臉頰', '下頷骨', '咬肌']
+      },
+      {
+        day: 6,
+        week: '第 1 週',
+        zone: '頭頸',
+        bone: '第一肋骨',
+        muscle: '斜角肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸',
+        hintView: '側面 / 正面視角',
+        originInsertion: '分前、中、後三束，起於頸椎側面橫突，向下斜行附著在第一與第二肋骨上。',
+        palpation: '在胸鎖乳突肌的後方、鎖骨上方的凹窩裡輕輕按壓，做一次「急促的深吸氣」，會感覺這組肌肉瞬間繃緊把肋骨往上提。',
+        pain: '習慣胸式淺呼吸或長期駝背會讓它過勞；過緊可能壓迫經過其中的臂神經叢，引起手臂或手指麻木。',
+        keywords: ['手麻', '胸式呼吸', '脖子側面', '第一肋骨', '斜角肌', '肩頸緊']
+      },
+      {
+        day: 7,
+        week: '第 1 週',
+        zone: '頭頸',
+        bone: '頭頸骨骼總複習',
+        muscle: '【第 1 週盲測復習日】頭頸區 6 組串聯',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸',
+        hintView: '正 / 側 / 背 旋轉',
+        originInsertion: '回顧第 1～6 天：鎖骨＋胸鎖乳突肌、肩胛骨＋上斜方肌、頸椎＋提肩胛肌、枕骨＋枕下肌群、下頷骨＋咬肌、第一肋骨＋斜角肌。',
+        palpation: '打開 Body 3D 切到頭頸區，先不看名字，隨意點選這 6 條肌肉，說出它的名稱、起止骨頭，並在自己身上摸出位置做動作。',
+        pain: '檢查自己這週最常痠痛的頭頸點位，思考是「低頭、聳肩、咬牙還是淺呼吸」造成的連帶緊繃。',
+        keywords: ['複習', '盲測', '頭頸', '第1週', '肩頸']
+      },
+
+      // ---------------- 第 2 週：胸背區 ----------------
+      {
+        day: 8,
+        week: '第 2 週',
+        zone: '胸背',
+        bone: '胸骨',
+        muscle: '胸大肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '胸背',
+        hintView: '正面 / ¾ 視角',
+        originInsertion: '大面積起於鎖骨內側與胸骨中線，纖維像扇子一樣匯聚向外，止於上臂肱骨的前上方。',
+        palpation: '雙手在胸前合十用力互推，用另一手觸摸胸口前側與腋窩前緣，整片厚實收縮的扇形肌群就是胸大肌。',
+        pain: '久坐駝背、重訓推胸後缺乏伸展會讓胸大肌縮短，把肩膀往前拉形成圓肩與胸悶。',
+        keywords: ['圓肩', '駝背', '胸悶', '推胸', '伏地挺身', '胸骨', '胸大肌']
+      },
+      {
+        day: 9,
+        week: '第 2 週',
+        zone: '胸背',
+        bone: '肋骨（喙突）',
+        muscle: '胸小肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '胸背',
+        hintView: '正面（隱藏胸大肌）',
+        originInsertion: '藏在胸大肌正下方，起於第 3～5 肋骨前側，斜向上匯聚，止於肩胛骨前方的「喙突」。',
+        palpation: '在鎖骨外側下方約兩指處深壓（會摸到一顆硬骨頭即喙突），往內下方輕壓並做「圓肩前傾」動作，即可感受到深層緊繃。',
+        pain: '造成「圓肩、翼狀肩胛」的關鍵深層肌，過緊時也會壓迫胸廓出口神經血管，導致手麻與胸前悶緊。',
+        keywords: ['圓肩', '駝背', '翼狀肩胛', '手麻', '喙突', '肋骨', '胸小肌']
+      },
+      {
+        day: 10,
+        week: '第 2 週',
+        zone: '胸背',
+        bone: '肱骨',
+        muscle: '三角肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '胸背',
+        hintView: '側面 / ¾ 視角',
+        originInsertion: '分為前、中、後三束，像護肩一樣包覆鎖骨外側與肩胛骨，向下匯聚止於肱骨外側中段的三角肌粗隆。',
+        palpation: '手掌包住肩膀外側圓圓的區塊，分別做「向前抬手、側平舉、向後伸展」，可以清楚摸到前、中、後三束輪流發力。',
+        pain: '常舉手過頭工作、側睡壓迫或肩關節穩定度不足時，容易在肩膀外側出現痠痛或抬手卡頓。',
+        keywords: ['肩膀痛', '抬手痛', '五十肩', '側平舉', '肱骨', '三角肌']
+      },
+      {
+        day: 11,
+        week: '第 2 週',
+        zone: '胸背',
+        bone: '肩胛棘',
+        muscle: '棘上肌與棘下肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '胸背',
+        hintView: '背面視角',
+        originInsertion: '肩胛骨背面有一道橫向骨脊（肩胛棘）；棘上肌在骨脊上方、棘下肌在骨脊下方，兩者都向外止於肱骨大結節。',
+        palpation: '先在背後摸到肩胛骨上橫向突起的骨脊，上方凹槽是棘上肌（手臂剛往側面抬起 15 度會出力）；下方大片區域是棘下肌（手臂向外旋轉會鼓起）。',
+        pain: '肩關節旋轉肌袖的核心成員！過勞常引起穿衣、扣內衣、舉手過頭時的肩膀深處夾擠刺痛。',
+        keywords: ['旋轉肌袖', '肩膀夾擠', '舉手痛', '穿衣痛', '肩胛棘', '棘上肌', '棘下肌']
+      },
+      {
+        day: 12,
+        week: '第 2 週',
+        zone: '胸背',
+        bone: '胸椎',
+        muscle: '菱形肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '胸背',
+        hintView: '背面（隱藏斜方肌）',
+        originInsertion: '位於上背部斜方肌深層，起於下頸椎與上胸椎棘突，斜向下方連到肩胛骨的內側緣。',
+        palpation: '做「雙手往後夾緊肩胛骨」的動作，想像背後兩片肩胛骨中間夾住一枝筆，那塊強烈收縮的膏肓區域就是菱形肌。',
+        pain: '俗稱的「膏肓痛」！久坐駝背讓菱形肌長期被拉長又無力，常出現肩胛骨內側灼熱痠痛或想找牆角頂的衝動。',
+        keywords: ['膏肓痛', '上背痛', '駝背', '夾背', '胸椎', '菱形肌', '肩胛骨']
+      },
+      {
+        day: 13,
+        week: '第 2 週',
+        zone: '胸背',
+        bone: '胸腰筋膜與肱骨',
+        muscle: '闊背肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '胸背',
+        hintView: '背面 / 側面視角',
+        originInsertion: '面積超大的倒三角形肌肉，從下胸椎、胸腰筋膜與骨盆後緣出發，一路往上扭轉，止於上臂肱骨前內側。',
+        palpation: '單手插腰或將手舉高後用力往下壓桌面，用另一手捏住腋窩後緣往下延伸的寬大肌肉邊緣，會立刻感受到結實的發力感。',
+        pain: '闊背肌太緊會限制雙手高舉過頭（舉手時容易折腰代償），也是上背延伸至下背緊繃的重要連結。',
+        keywords: ['舉手卡住', '折腰', '腋下後側', '引體向上', '胸腰筋膜', '肱骨', '闊背肌']
+      },
+      {
+        day: 14,
+        week: '第 2 週',
+        zone: '胸背',
+        bone: '胸背骨骼總複習',
+        muscle: '【第 2 週盲測復習日】胸背區 6 組串聯',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '胸背',
+        hintView: '正 / 側 / 背 旋轉',
+        originInsertion: '回顧第 8～13 天：胸骨＋胸大肌、喙突＋胸小肌、肱骨＋三角肌、肩胛棘＋棘上/棘下肌、胸椎＋菱形肌、胸腰筋膜＋闊背肌。',
+        palpation: '在 Body 3D 胸背區切換淺層與深層，先找出「胸前拉緊（胸大/小肌）」與「背後拉回（菱形/闊背肌）」的拮抗平衡關係。',
+        pain: '檢視自己是否有圓肩或膏肓痛，並用今天復習的動作感受「擴胸夾背」時前後肌群的連動。',
+        keywords: ['複習', '盲測', '胸背', '第2週', '圓肩', '膏肓']
+      },
+
+      // ---------------- 第 3 週：腰臀區 ----------------
+      {
+        day: 15,
+        week: '第 3 週',
+        zone: '腰臀',
+        bone: '腰椎',
+        muscle: '腰方肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀',
+        hintView: '背面（隱藏淺層背肌）',
+        originInsertion: '深藏於下背兩側，下方起於骨盆髂骨嵴，向上連接第 1～4 腰椎橫突以及最底下的第 12 肋骨。',
+        palpation: '雙手叉腰，大拇指往背後脊椎旁兩側深處（肋骨下緣與骨盆之間）按壓，試著把單側骨盆往上提（縮腰），指腹會感覺它變硬。',
+        pain: '單側腰痛、閃到腰、久站後腰部深處痠脹的常見元兇，習慣翹腳或背單肩包的人常出現左右高低不一。',
+        keywords: ['腰痛', '下背痛', '閃到腰', '久站', '翹腳', '腰椎', '腰方肌']
+      },
+      {
+        day: 16,
+        week: '第 3 週',
+        zone: '腰臀',
+        bone: '脊柱',
+        muscle: '豎脊肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀',
+        hintView: '背面視角',
+        originInsertion: '沿著脊椎兩側像兩條粗大鋼索，從薦骨與骨盆後側一路往上延伸，沿途附著在各節腰椎、胸椎、肋骨直到頸部。',
+        palpation: '雙手放在下背脊椎正中線左右各約兩指寬的位置，微微向前彎腰再挺直背部，可以摸到兩條圓柱狀肌肉明顯鼓起。',
+        pain: '久坐駝背或搬重物姿勢不良時，豎脊肌必須死命拉住上半身，極易造成整條下背僵硬、緊繃痠痛。',
+        keywords: ['下背痛', '久坐', '搬重物', '挺背', '脊椎兩側', '脊柱', '豎脊肌']
+      },
+      {
+        day: 17,
+        week: '第 3 週',
+        zone: '腰臀',
+        bone: '骨盆（髂骨）',
+        muscle: '臀大肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀',
+        hintView: '背面 / ¾ 視角',
+        originInsertion: '人體體積最大的肌肉！起於骨盆（髂骨）後緣與薦骨，斜向外下方，止於股骨後側與大腿外側的髂脛束。',
+        palpation: '站姿手貼臀部，將腿往正後方伸展或用力夾緊屁股，整片厚實飽滿的肌肉就會立刻收縮。',
+        pain: '久坐容易造成「臀肌失憶（無力）」，導致走路、爬樓梯或深蹲時改由下背或大腿後側代償，間接引發腰痛。',
+        keywords: ['屁股', '久坐', '深蹲', '爬樓梯', '骨盆', '髂骨', '臀大肌', '腰痛']
+      },
+      {
+        day: 18,
+        week: '第 3 週',
+        zone: '腰臀',
+        bone: '髂骨外側',
+        muscle: '臀中肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀',
+        hintView: '側面 / ¾ 視角',
+        originInsertion: '起於骨盆（髂骨）外側面，像一把扇子向下收束，止於大腿骨最上外側突出的「股骨大轉子」。',
+        palpation: '手放在褲子口袋偏後方（骨盆側邊），做「單腳站立」或將另一條腿往側面打開，站立腳那一側的臀部外側會立刻繃緊。',
+        pain: '走路骨盆左右搖晃、久站單側屁股上緣痠痛、跑步膝蓋外側痛（跑者膝），常與臀中肌無力或過度緊繃有關。',
+        keywords: ['單腳站', '骨盆歪', '跑者膝', '屁股外側', '髂骨', '臀中肌']
+      },
+      {
+        day: 19,
+        week: '第 3 週',
+        zone: '腰臀',
+        bone: '薦骨',
+        muscle: '梨狀肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀',
+        hintView: '背面（隱藏臀大肌）',
+        originInsertion: '藏在臀大肌深處，起於骨盆正中尾端的薦骨前側，水平向外延伸，止於股骨大轉子頂端。',
+        palpation: '坐姿翹二郎腿（將右腳踝放到左膝上），身體微前傾，在右臀部正中央深處會有明顯的深層拉扯感，那就是梨狀肌的位置。',
+        pain: '坐骨神經正好從它下方（甚至穿過它）經過！過緊會引發「梨狀肌症候群」，造成屁股深處抽痛、甚至一路麻到大腿後側。',
+        keywords: ['坐骨神經', '屁股痛', '腳麻', '久坐', '翹腳', '薦骨', '梨狀肌']
+      },
+      {
+        day: 20,
+        week: '第 3 週',
+        zone: '腰臀',
+        bone: '腰椎與股骨小轉子',
+        muscle: '髂腰肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀',
+        hintView: '正面 / ¾（隱藏腹肌）',
+        originInsertion: '由腰大肌（起於腰椎側面）與髂肌（起於骨盆內窩）組成，穿過鼠蹊部深處，共同止於大腿骨內側的「股骨小轉子」。',
+        palpation: '在骨盆前側凸點（髂前上棘）內側偏下方深處，試著坐姿抬高膝蓋（屈髖），可以感受到深層肌肉啟動拉起大腿。',
+        pain: '久坐族的頭號隱形殺手！整天坐著讓它長期縮短，站起來時會把腰椎往前拉（骨盆前傾），導致站不久就下背痠痛。',
+        keywords: ['骨盆前傾', '久坐', '鼠蹊部', '下背痛', '抬腿', '腰椎', '髂腰肌']
+      },
+      {
+        day: 21,
+        week: '第 3 週',
+        zone: '腰臀',
+        bone: '腰臀骨骼總複習',
+        muscle: '【第 3 週盲測復習日】腰臀區 6 組串聯',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀',
+        hintView: '正 / 側 / 背 旋轉',
+        originInsertion: '回顧第 15～20 天：腰椎＋腰方肌、脊柱＋豎脊肌、骨盆＋臀大肌、髂骨外側＋臀中肌、薦骨＋梨狀肌、腰椎與小轉子＋髂腰肌。',
+        palpation: '在 Body 3D 觀察骨盆就像一個碗，前有髂腰肌拉著、後有豎脊肌與臀肌撐著、側邊有臀中肌穩住，用雙手在骨盆前後側輪流觸診。',
+        pain: '把這週學的 6 條肌群連成「核心骨盆穩定網」，檢視自己久坐或久站時最先痠的是哪一環。',
+        keywords: ['複習', '盲測', '腰臀', '第3週', '核心', '骨盆', '下背']
+      },
+
+      // ---------------- 第 4 週：腿足區 ----------------
+      {
+        day: 22,
+        week: '第 4 週',
+        zone: '腿足',
+        bone: '股骨與髕骨',
+        muscle: '股四頭肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腿足',
+        hintView: '正面 / ¾ 視角',
+        originInsertion: '大腿前側四條肌肉的合稱，包覆股骨前側（股直肌更跨過骨盆），向下匯聚包住膝蓋骨（髕骨），透過髕腱止於脛骨粗隆。',
+        palpation: '坐姿將小腿往前伸直並用力繃緊大腿前側，手掌摸在大腿正面與膝蓋上方，整片硬實的肌群就是股四頭肌。',
+        pain: '爬山、下樓梯或深蹲過量容易緊繃；過緊會拉扯髕骨增加膝蓋壓力，造成膝蓋前側痠痛（跳躍膝）。',
+        keywords: ['膝蓋痛', '大腿前側', '下樓梯', '深蹲', '股骨', '髕骨', '股四頭肌']
+      },
+      {
+        day: 23,
+        week: '第 4 週',
+        zone: '腿足',
+        bone: '坐骨結節',
+        muscle: '膕繩肌（腿後肌群）',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腿足',
+        hintView: '背面視角',
+        originInsertion: '大腿後側三條肌肉的統稱，上方起於屁股最底端坐著會壓到的「坐骨結節」，向下跨過膝關節後方，止於小腿脛骨與腓骨上端。',
+        palpation: '站姿將腳跟往屁股方向勾起，用手摸大腿後側與膝蓋後方兩側的硬肌腱，即可清楚摸到這組腿後肌群。',
+        pain: '久坐讓腿後肌群長期縮短，彎腰摸不到地板就是它太緊；過緊會把骨盆往後拉（骨盆後傾），引發下背緊繃或運動拉傷。',
+        keywords: ['大腿後側', '拉傷', '彎腰摸不到地', '膝蓋後方', '坐骨結節', '膕繩肌', '腿後肌']
+      },
+      {
+        day: 24,
+        week: '第 4 週',
+        zone: '腿足',
+        bone: '恥骨',
+        muscle: '內收肌群',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腿足',
+        hintView: '正面 / 內側視角',
+        originInsertion: '位於大腿內側，起於骨盆前下方的恥骨與坐骨，像扇子一樣向下分布，附著在大腿骨（股骨）內側緣。',
+        palpation: '坐姿在雙膝之間夾一個枕頭或拳頭，用力往內夾緊，大腿內側立刻鼓起發力的整片肌群就是內收肌群。',
+        pain: '跨大步、側向移動或踢球時容易拉傷鼠蹊部；過緊也會讓走路或深蹲時膝蓋容易內扣（X 型腿傾向）。',
+        keywords: ['大腿內側', '鼠蹊部', '胯下', '膝蓋內扣', '恥骨', '內收肌群']
+      },
+      {
+        day: 25,
+        week: '第 4 週',
+        zone: '腿足',
+        bone: '脛骨',
+        muscle: '脛前肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腿足',
+        hintView: '正面 / 側面視角',
+        originInsertion: '緊貼小腿正前方硬硬的脛骨外側，起於脛骨上外側，向下變細成肌腱跨過腳踝前側，止於足底內側的跗骨與第一蹠骨。',
+        palpation: '先摸到小腿正前方的硬骨頭（脛骨），手指往外側移開約一指寬，做「勾腳尖」動作，會立刻摸到肌肉明顯隆起。',
+        pain: '快走、跑步或穿不合腳的鞋子走太久，常引起小腿前側痠脹抽筋，甚至出現跑者常見的「脛前疼痛（夾脛症）」。',
+        keywords: ['小腿前側', '勾腳尖', '快走', '跑步', '夾脛症', '脛骨', '脛前肌']
+      },
+      {
+        day: 26,
+        week: '第 4 週',
+        zone: '腿足',
+        bone: '跟骨（阿基里斯腱）',
+        muscle: '腓腸肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腿足',
+        hintView: '背面視角',
+        originInsertion: '小腿肚最明顯的淺層雙頭肌，上方跨過膝蓋起於股骨下端，向下匯合成粗壯的阿基里斯腱，止於腳後跟的「跟骨」。',
+        palpation: '站直（膝蓋伸直）做「墊腳尖」動作，小腿後方上部鼓起像愛心形狀的兩塊肌肉就是腓腸肌。',
+        pain: '常穿高跟鞋、久站、跑步跳躍或半夜小腿抽筋的主角！過緊會拉扯阿基里斯腱並間接導致足底筋膜緊繃。',
+        keywords: ['小腿抽筋', '蘿蔔腿', '墊腳尖', '足底筋膜', '阿基里斯腱', '跟骨', '腓腸肌']
+      },
+      {
+        day: 27,
+        week: '第 4 週',
+        zone: '腿足',
+        bone: '腓骨與跟骨',
+        muscle: '比目魚肌',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腿足',
+        hintView: '背面（隱藏腓腸肌）',
+        originInsertion: '平鋪在腓腸肌正下方，起於小腿的脛骨與外側腓骨上端（沒有跨過膝蓋），向下同樣匯入阿基里斯腱止於跟骨。',
+        palpation: '坐姿（膝蓋彎曲 90 度）再做「墊腳尖」動作，此時腓腸肌放鬆，摸小腿下半部靠近腳踝上方兩側變硬的就是比目魚肌。',
+        pain: '人體的「第二顆心臟」，負責幫下肢靜脈血液打回心臟！久站族小腿腫脹、腳踝僵硬蹲不下去（足背屈受限）常與它太緊有關。',
+        keywords: ['小腿腫脹', '久站', '蹲不下去', '腳踝緊', '小腿', '腓骨', '比目魚肌']
+      },
+      {
+        day: 28,
+        week: '第 4 週',
+        zone: '腿足',
+        bone: '腿足骨骼總複習',
+        muscle: '【第 4 週盲測復習日】腿足區 6 組串聯',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腿足',
+        hintView: '正 / 側 / 背 旋轉',
+        originInsertion: '回顧第 22～27 天：股骨與髕骨＋股四頭肌、坐骨結節＋膕繩肌、恥骨＋內收肌群、脛骨＋脛前肌、跟骨＋腓腸肌、腓骨與跟骨＋比目魚肌。',
+        palpation: '站起來做一次完整的「深蹲＋墊腳尖」，感受大腿前後內側與小腿前後側如何接力支撐體重。',
+        pain: '檢查自己走路、上下樓梯或久站時，膝蓋與小腿哪個部位最容易先累，對應回 Body 3D 複習。',
+        keywords: ['複習', '盲測', '腿足', '第4週', '小腿', '膝蓋', '大腿']
+      },
+
+      // ---------------- 總複習 ----------------
+      {
+        day: 29,
+        week: '總複習',
+        zone: '總複習',
+        bone: '頭頸與胸背動力鏈',
+        muscle: '上半身動力鏈總複習（頭頸到胸背）',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '頭頸 ＋ 胸背',
+        hintView: '全身側面 / 背面',
+        originInsertion: '串聯上交叉概念：前方過緊（胸鎖乳突肌、胸大肌、胸小肌）vs. 後方拉長緊繃（上斜方肌、提肩胛肌、菱形肌、枕下肌群）。',
+        palpation: '先刻意做一次「烏龜頸＋圓肩」感受前面縮短、後面緊繃；再做「收下巴＋肩胛骨輕往後下方收」感受上半身回到中立位。',
+        pain: '理解「痛點不一定是源頭」：例如膏肓痛（菱形肌）常常要放鬆前面的胸小肌與胸大肌才能真正緩解。',
+        keywords: ['總複習', '上半身', '動力鏈', '圓肩', '烏龜頸', '肩頸', '胸背']
+      },
+      {
+        day: 30,
+        week: '總複習',
+        zone: '總複習',
+        bone: '腰臀與腿足動力鏈',
+        muscle: '下半身動力鏈總複習（腰臀到腿足）',
+        hintLayers: '骨骼＋肌肉',
+        hintZone: '腰臀 ＋ 腿足',
+        hintView: '全身正面 / 背面',
+        originInsertion: '串聯下肢力線：骨盆核心（髂腰肌、腰方肌、臀大/中肌、梨狀肌）向下傳導至大腿（股四頭、膕繩、內收）與小腿（脛前、腓腸、比目魚）。',
+        palpation: '單腳站立並微蹲 5 秒，感受腳底抓地 → 小腿比目魚肌穩定腳踝 → 股四頭穩住膝蓋 → 臀中肌穩住骨盆的完整連鎖。',
+        pain: '恭喜完成 30 天！往後只要身體哪裡痠痛，打開 Body 3D 就能立刻叫出骨肉名字並找到上下游關聯。',
+        keywords: ['總複習', '下半身', '動力鏈', '核心', '骨盆', '下背', '膝蓋', '小腿']
+      }
+    ];
+
+    const CHECKLIST_STEPS = [
+      '開啟 Body 3D「骨骼＋肌肉」雙圖層並鎖定分區',
+      '切換「日常名詞」與「解剖專業」對照看 3D 視角',
+      '移開螢幕，在自己身上摸出骨頭並做發力動作',
+      '連結日常痠痛感（這條太緊時平常哪裡會痠？）'
+    ];
+
+    const FILTER_TABS = [
+      { id: 'all', label: '全部 (30)' },
+      { id: '頭頸', label: '頭頸（第1週）' },
+      { id: '胸背', label: '胸背（第2週）' },
+      { id: '腰臀', label: '腰臀（第3週）' },
+      { id: '腿足', label: '腿足（第4週）' },
+      { id: '總複習', label: '總複習' },
+      { id: 'completed', label: '已完成' }
+    ];
+
+    const STORAGE_KEY = 'body3d_anatomy_planner_v1';
+
+    /**
+     * =========================================================================
+     * 狀態管理與 localStorage 持久化
+     * =========================================================================
+     */
+    let state = {
+      completedDays: [],   // 例如 [1, 2, 3]
+      completedDates: [],  // 例如 ['2026-12-27'] 用於計算連續打卡天數
+      checklists: {},      // { "1": [true, false, false, false] }
+      notes: {},           // { "1": "右邊比較緊..." }
+      selectedDay: 1,
+      activeFilter: 'all'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.completedDays = Array.isArray(parsed.completedDays) ? parsed.completedDays : [];
+          state.completedDates = Array.isArray(parsed.completedDates) ? parsed.completedDates : [];
+          state.checklists = parsed.checklists && typeof parsed.checklists === 'object' ? parsed.checklists : {};
+          state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
+        }
+      } catch (e) {
+        console.error('讀取本機進度失敗:', e);
+      }
+
+      // 自動定位到第一個尚未完成的 Day（若全部完成則停在 Day 30）
+      const firstUncompleted = SCHEDULE_DATA.find(item => !state.completedDays.includes(item.day));
+      state.selectedDay = firstUncompleted ? firstUncompleted.day : 30;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completedDays: state.completedDays,
+          completedDates: state.completedDates,
+          checklists: state.checklists,
+          notes: state.notes
+        }));
+      } catch (e) {
+        console.error('儲存本機進度失敗:', e);
+      }
+    }
+
+    /**
+     * 取得今日 YYYY-MM-DD 字串
+     */
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * 計算連續打卡天數
+     * 若有日期紀錄則依日期計算，同時確保至少反映目前連續完成的進度感
+     */
+    function calculateStreak() {
+      if (state.completedDays.length === 0) return 0;
+      const uniqueDates = [...new Set(state.completedDates)].sort().reverse();
+      if (uniqueDates.length === 0) return state.completedDays.length > 0 ? 1 : 0;
+
+      const today = getTodayDateStr();
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterday = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
+
+      if (uniqueDates[0] !== today && uniqueDates[0] !== yesterday) {
+        return 0;
+      }
+
+      let streak = 1;
+      let current = new Date(uniqueDates[0] + 'T00:00:00');
+      for (let i = 1; i < uniqueDates.length; i++) {
+        const prev = new Date(current);
+        prev.setDate(prev.getDate() - 1);
+        const prevStr = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
+        if (uniqueDates[i] === prevStr) {
+          streak++;
+          current = prev;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    /**
+     * =========================================================================
+     * 剪貼簿複製（相容 iFrame 環境）與 Toast 提示
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const toastEl = document.getElementById('toastEl');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = message;
+      toastEl.classList.remove('hidden', 'toast-enter');
+      void toastEl.offsetWidth; // 觸發重繪以重播動畫
+      toastEl.classList.add('toast-enter');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text, customMessage) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(customMessage || `已複製「${text}」，可直接在 Body 3D 搜尋欄貼上！`);
+      } catch (err) {
+        console.error('複製失敗:', err);
+        showToast(`請手動複製：${text}`);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * UI 渲染邏輯
+     * =========================================================================
+     */
+    function renderDashboard() {
+      const total = SCHEDULE_DATA.length;
+      const done = state.completedDays.length;
+      const percent = Math.round((done / total) * 100);
+
+      document.getElementById('progressText').textContent = `已完成 ${done} / ${total} 天 (${percent}%)`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+      document.getElementById('streakCount').textContent = calculateStreak();
+    }
+
+    function renderFocusCard() {
+      const item = SCHEDULE_DATA.find(d => d.day === state.selectedDay) || SCHEDULE_DATA[0];
+      const isCompleted = state.completedDays.includes(item.day);
+
+      // 頂部標籤
+      document.getElementById('focusDayBadge').textContent = `Day ${item.day}`;
+      document.getElementById('focusZoneBadge').textContent =
+        item.zone === '總複習' ? '全區動力鏈總複習' : `${item.zone}區 · ${item.week}`;
+
+      const statusBadge = document.getElementById('focusStatusBadge');
+      if (isCompleted) {
+        statusBadge.classList.remove('hidden');
+      } else {
+        statusBadge.classList.add('hidden');
+      }
+
+      // 上一天 / 下一天按鈕狀態
+      document.getElementById('prevDayBtn').disabled = item.day <= 1;
+      document.getElementById('nextDayBtn').disabled = item.day >= 30;
+
+      // 骨骼與肌肉名稱
+      document.getElementById('focusBoneName').textContent = item.bone;
+      document.getElementById('focusMuscleName').textContent = item.muscle;
+
+      // Body 3D 操作提示
+      document.getElementById('hintLayers').textContent = `圖層：${item.hintLayers}`;
+      document.getElementById('hintZone').textContent = `分區：${item.hintZone}`;
+      document.getElementById('hintView').textContent = `視角：${item.hintView}`;
+
+      // 三大文字卡片
+      document.getElementById('focusOriginInsertion').textContent = item.originInsertion;
+      document.getElementById('focusPalpation').textContent = item.palpation;
+      document.getElementById('focusPain').textContent = item.pain;
+
+      // 4 步驟互動檢核表
+      const dayKey = String(item.day);
+      const savedChecks = Array.isArray(state.checklists[dayKey])
+        ? state.checklists[dayKey]
+        : [false, false, false, false];
+      const checkedCount = savedChecks.filter(Boolean).length;
+      document.getElementById('checklistProgress').textContent = `${checkedCount} / 4`;
+
+      const checklistContainer = document.getElementById('checklistContainer');
+      checklistContainer.innerHTML = CHECKLIST_STEPS.map((stepText, idx) => {
+        const checked = !!savedChecks[idx];
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-800/60 cursor-pointer transition select-none">
+            <input
+              type="checkbox"
+              data-step-idx="${idx}"
+              ${checked ? 'checked' : ''}
+              class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-900 text-teal-500 focus:ring-teal-500/40 accent-teal-500 cursor-pointer"
+            />
+            <span class="text-xs sm:text-sm leading-snug ${checked ? 'line-through text-slate-500' : 'text-slate-300'}">
+              ${idx + 1}. ${stepText}
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      // 個人體感筆記
+      const noteEl = document.getElementById('personalNote');
+      noteEl.value = state.notes[dayKey] || '';
+
+      // 完成打卡大按鈕
+      const toggleBtn = document.getElementById('toggleCompleteBtn');
+      if (isCompleted) {
+        toggleBtn.className = 'w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base transition active:scale-[0.98] flex items-center justify-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40';
+        toggleBtn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          已完成 Day ${item.day} 打卡（點擊可取消）
+        `;
+      } else {
+        toggleBtn.className = 'w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base transition active:scale-[0.98] flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-lg shadow-amber-500/20';
+        toggleBtn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+          完成 Day ${item.day} 今日打卡
+        `;
+      }
+    }
+
+    function renderFilterTabs() {
+      const container = document.getElementById('filterTabs');
+      container.innerHTML = FILTER_TABS.map(tab => {
+        const isActive = state.activeFilter === tab.id;
+        return `
+          <button
+            type="button"
+            data-filter="${tab.id}"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition ${
+              isActive
+                ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
+                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/60'
+            }"
+          >
+            ${tab.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderScheduleGrid() {
+      let list = SCHEDULE_DATA;
+      if (state.activeFilter === 'completed') {
+        list = SCHEDULE_DATA.filter(item => state.completedDays.includes(item.day));
+      } else if (state.activeFilter !== 'all') {
+        list = SCHEDULE_DATA.filter(item => item.zone === state.activeFilter);
+      }
+
+      document.getElementById('scheduleCountLabel').textContent = `顯示 ${list.length} 天`;
+      const grid = document.getElementById('scheduleGrid');
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-10 text-center text-slate-400 text-sm bg-slate-950/50 rounded-xl border border-slate-800">
+            目前還沒有已完成的打卡紀錄，從 Day 1 開始你的第一天吧！
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const isCompleted = state.completedDays.includes(item.day);
+        const isSelected = state.selectedDay === item.day;
+        const isReview = item.day % 7 === 0 || item.day >= 29;
+
+        return `
+          <button
+            type="button"
+            data-select-day="${item.day}"
+            class="text-left p-4 rounded-xl border transition group relative flex flex-col justify-between gap-2.5 ${
+              isSelected
+                ? 'bg-teal-500/15 border-teal-400 ring-1 ring-teal-400/50 shadow-lg shadow-teal-500/10'
+                : isCompleted
+                ? 'bg-slate-950/70 border-emerald-500/30 hover:border-emerald-400/60'
+                : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md ${
+                  isSelected
+                    ? 'bg-teal-400 text-slate-950'
+                    : isReview
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'bg-slate-800 text-slate-300'
+                }">
+                  Day ${item.day}
+                </span>
+                <span class="text-[11px] text-slate-400">${item.zone}</span>
+              </div>
+              ${
+                isCompleted
+                  ? `<span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                      </svg>
+                    </span>`
+                  : `<span class="w-5 h-5 rounded-full border border-slate-700 group-hover:border-slate-500 shrink-0"></span>`
+              }
+            </div>
+
+            <div class="space-y-0.5">
+              <div class="text-xs text-amber-400/90 font-medium truncate">骨：${item.bone}</div>
+              <div class="text-sm font-bold text-slate-100 group-hover:text-teal-300 transition truncate">
+                ${item.muscle}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(dayNum, shouldScroll = false) {
+      state.selectedDay = dayNum;
+      renderFocusCard();
+      renderScheduleGrid();
+      if (shouldScroll) {
+        document.getElementById('focusCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 事件監聽綁定
+     * =========================================================================
+     */
+    function bindEvents() {
+      // 上一天 / 下一天
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        if (state.selectedDay > 1) selectDay(state.selectedDay - 1);
+      });
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        if (state.selectedDay < 30) selectDay(state.selectedDay + 1);
+      });
+
+      // 複製骨骼 / 肌肉
+      document.getElementById('copyBoneBtn').addEventListener('click', () => {
+        const item = SCHEDULE_DATA.find(d => d.day === state.selectedDay);
+        if (item) copyTextToClipboard(item.bone);
+      });
+
+      document.getElementById('copyMuscleBtn').addEventListener('click', () => {
+        const item = SCHEDULE_DATA.find(d => d.day === state.selectedDay);
+        if (item) copyTextToClipboard(item.muscle);
+      });
+
+      // 主按鈕：複製今日肌肉並前往 Body 3D
+      document.getElementById('copyAndGoBtn').addEventListener('click', () => {
+        const item = SCHEDULE_DATA.find(d => d.day === state.selectedDay);
+        if (!item) return;
+        copyTextToClipboard(
+          item.muscle,
+          `已複製「${item.muscle}」，正在為您開啟 Body 3D！`
+        );
+        window.open('https://body.lab0.app/', '_blank', 'noopener,noreferrer');
+      });
+
+      // 4 步驟檢核表點擊
+      document.getElementById('checklistContainer').addEventListener('change', (e) => {
+        if (e.target.matches('input[type="checkbox"]')) {
+          const idx = Number(e.target.dataset.stepIdx);
+          const dayKey = String(state.selectedDay);
+          if (!Array.isArray(state.checklists[dayKey])) {
+            state.checklists[dayKey] = [false, false, false, false];
+          }
+          state.checklists[dayKey][idx] = e.target.checked;
+          saveState();
+          renderFocusCard();
+        }
+      });
+
+      // 個人體感筆記自動儲存
+      let noteTimer = null;
+      document.getElementById('personalNote').addEventListener('input', (e) => {
+        const dayKey = String(state.selectedDay);
+        state.notes[dayKey] = e.target.value;
+        saveState();
+
+        const statusEl = document.getElementById('noteSaveStatus');
+        statusEl.classList.remove('opacity-0');
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => {
+          statusEl.classList.add('opacity-0');
+        }, 1500);
+      });
+
+      // 完成今日打卡按鈕
+      document.getElementById('toggleCompleteBtn').addEventListener('click', () => {
+        const day = state.selectedDay;
+        const idx = state.completedDays.indexOf(day);
+        if (idx === -1) {
+          state.completedDays.push(day);
+          state.completedDays.sort((a, b) => a - b);
+          const today = getTodayDateStr();
+          if (!state.completedDates.includes(today)) {
+            state.completedDates.push(today);
+          }
+          showToast(`太棒了！已完成 Day ${day} 打卡 🎉`);
+        } else {
+          state.completedDays.splice(idx, 1);
+          showToast(`已取消 Day ${day} 的打卡標記`);
+        }
+        saveState();
+        renderDashboard();
+        renderFocusCard();
+        renderScheduleGrid();
+      });
+
+      // 分區篩選點擊
+      document.getElementById('filterTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        state.activeFilter = btn.dataset.filter;
+        renderFilterTabs();
+        renderScheduleGrid();
+      });
+
+      // 30 天清單點擊切換
+      document.getElementById('scheduleGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-select-day]');
+        if (!btn) return;
+        selectDay(Number(btn.dataset.selectDay), true);
+      });
+
+      // 症狀/部位快速搜尋
+      const searchInput = document.getElementById('quickSearchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const dropdown = document.getElementById('searchDropdown');
+
+      function handleSearch() {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) {
+          clearBtn.classList.add('hidden');
+          dropdown.classList.add('hidden');
+          return;
+        }
+        clearBtn.classList.remove('hidden');
+
+        const matches = SCHEDULE_DATA.filter(item => {
+          const haystack = [
+            `day ${item.day}`,
+            item.zone,
+            item.bone,
+            item.muscle,
+            item.pain,
+            ...item.keywords
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (matches.length === 0) {
+          dropdown.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">找不到與「${searchInput.value}」相關的部位，試試搜尋：落枕、下背、膝蓋、小腿</div>`;
+        } else {
+          dropdown.innerHTML = matches.map(item => `
+            <button
+              type="button"
+              data-jump-day="${item.day}"
+              class="w-full text-left px-4 py-3 hover:bg-slate-800 transition flex items-center justify-between gap-3"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-teal-400">Day ${item.day}</span>
+                  <span class="text-xs text-slate-400">${item.zone}</span>
+                </div>
+                <div class="text-sm font-semibold text-white truncate mt-0.5">${item.bone} ＋ ${item.muscle}</div>
+              </div>
+              <span class="text-xs text-teal-400 shrink-0">前往 →</span>
+            </button>
+          `).join('');
+        }
+        dropdown.classList.remove('hidden');
+      }
+
+      searchInput.addEventListener('input', handleSearch);
+      searchInput.addEventListener('focus', () => {
+        if (searchInput.value.trim()) dropdown.classList.remove('hidden');
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        handleSearch();
+        searchInput.focus();
+      });
+
+      dropdown.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-jump-day]');
+        if (!btn) return;
+        const day = Number(btn.dataset.jumpDay);
+        dropdown.classList.add('hidden');
+        selectDay(day, true);
+        showToast(`已切換至 Day ${day}，開始插隊學習！`);
+      });
+
+      // 點擊外部關閉搜尋下拉
+      document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target) && !clearBtn.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    }
+
+    /**
+     * 初始化 App
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderDashboard();
+      renderFocusCard();
+      renderFilterTabs();
+      renderScheduleGrid();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
