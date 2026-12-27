@@ -18,12 +18,15 @@
       font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
-      overflow-x: hidden;
     }
-
-    /* 可愛明亮天空攝影棚 3D 視窗背景 */
+    /* 高對比醫療攝影棚 3D 視窗背景（深色預設，讓骨骼與身體輪廓線清晰跳出） */
     .viewport-bg {
-      background: radial-gradient(circle at 50% 35%, #f0f9ff 0%, #e0f2fe 52%, #bae6fd 100%);
+      background: radial-gradient(circle at 50% 38%, #334155 0%, #1e293b 58%, #0f172a 100%);
+      touch-action: none;
+    }
+    /* 淺灰中性攝影棚背景（非刺眼純白，確保淺色象牙骨與身體線條依然清楚） */
+    .viewport-bg-light {
+      background: radial-gradient(circle at 50% 35%, #d8e1ea 0%, #b8c6d8 56%, #8fa3ba 100%);
       touch-action: none;
     }
 
@@ -430,6 +433,7 @@
                   <button id="presetBonesBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold transition">💀 純看分色骨骼</button>
                   <button id="presetBothBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-extrabold transition">⚖️ 骨肉兼看</button>
                   <button id="presetMusclesBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 text-xs font-extrabold transition">💪 看分色肌肉</button>
+                  <button id="toggleViewportThemeBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 text-xs font-extrabold transition">🌓 背景：深色棚</button>
                   <div class="h-4 w-px bg-slate-200 mx-0.5 hidden sm:block"></div>
                   <button id="toggleColorModeBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition"></button>
                   <button id="toggleLabelsBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition"></button>
@@ -456,9 +460,9 @@
                       <span id="opacityLabel" class="w-9 text-right text-slate-800 tabular-nums">65%</span>
                     </label>
                     <label class="flex items-center gap-2 min-w-[160px] flex-1">
-                      <span class="whitespace-nowrap">卡通外殼</span>
-                      <input id="shellOpacitySlider" type="range" min="0" max="45" value="14" class="w-full accent-amber-500 cursor-pointer" />
-                      <span id="shellOpacityLabel" class="w-9 text-right text-slate-800 tabular-nums">14%</span>
+                      <span class="whitespace-nowrap">身體輪廓</span>
+                      <input id="shellOpacitySlider" type="range" min="0" max="45" value="20" class="w-full accent-amber-500 cursor-pointer" />
+                      <span id="shellOpacityLabel" class="w-9 text-right text-slate-800 tabular-nums">20%</span>
                     </label>
                   </div>
                 </div>
@@ -778,7 +782,7 @@
       ilium:          { name: '髂骨(骨盆)', en: 'Ilium', part: '身體', color: '#d946ef', pos: [0.115, 0.935, 0.02] },
       ischium:        { name: '坐骨/恥骨', en: 'Ischium & Pubis', part: '身體', color: '#f43f5e', pos: [0, 0.825, 0.05] },
       sacrum:         { name: '薦骨', en: 'Sacrum', part: '身體', color: '#a855f7', pos: [0, 0.885, -0.068] },
-      coccyx:         { name: '尾骨', en: 'Coccyx', part: '身體', color: '#64748b', pos: [0, 0.805, -0.062] },
+      coccyx:         { name: '尾骨', en: 'Coccyx', part: '身體', color: '#94a3b8', pos: [0, 0.805, -0.062] },
 
       // 下肢
       femur:          { name: '股骨', en: 'Femur', part: '下肢', color: '#0ea5e9', pos: [0.095, 0.67, 0] },
@@ -1751,7 +1755,8 @@
 
       // 3D 檢視設定
       muscleOpacity: 65,
-      shellOpacity: 14,
+      shellOpacity: 20,
+      viewportTheme: 'dark', // 'dark' 高對比深色棚 | 'light' 中性淺灰棚
       colorCodedMode: true,
       showLabels: true,
       labelMode: 'bone', // 'bone' | 'both'
@@ -1907,16 +1912,22 @@
         });
         state.dailyLog = clean;
       }
+      if (parsed.viewportTheme === 'dark' || parsed.viewportTheme === 'light') {
+        state.viewportTheme = parsed.viewportTheme;
+      }
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) sanitizeLoadedState(JSON.parse(raw));
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        sanitizeLoadedState(parsed);
       } catch (e) {
-        console.warn('無法讀取先前存檔：', e);
+        console.warn('讀取存檔失敗：', e);
       }
     }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1927,7 +1938,8 @@
           masteryMap: state.masteryMap,
           dailyCurrentIdx: state.dailyCurrentIdx,
           dailyCompletedDays: state.dailyCompletedDays,
-          dailyLog: state.dailyLog
+          dailyLog: state.dailyLog,
+          viewportTheme: state.viewportTheme
         }));
       } catch (e) {
         console.warn('存檔失敗：', e);
@@ -1943,10 +1955,17 @@
     let camera = null;
     let renderer = null;
     let camState = null;
+    let hemiLight = null;
+    let keyLight = null;
+    let fillLight = null;
+    let rimLight = null;
+    let floorCanvas = null;
+    let floorTex = null;
     let bodyShellGroup = null;
     let skullSuturesGroup = null;
     let oiGroup = null;
     let boneMeshes = {};
+    let boneOutlineEntries = [];
     let muscleMeshes = {};
     let boneColorMats = {};
     let muscleColorMats = {};
@@ -1955,10 +1974,92 @@
     let MAT_BONE_DEFAULT = null;
     let MAT_BONE_ACTIVE = null;
     let MAT_BONE_DIM = null;
+    let MAT_OUTLINE_BONE = null;
+    let MAT_OUTLINE_ACTIVE = null;
+    let MAT_OUTLINE_DIM = null;
+    let MAT_OUTLINE_BOX_BONE = null;
+    let MAT_OUTLINE_BOX_ACTIVE = null;
+    let MAT_OUTLINE_BOX_DIM = null;
     let MAT_MUSCLE_DEFAULT = null;
     let MAT_MUSCLE_ACTIVE = null;
     let MAT_SHELL = null;
+    let MAT_HAIR_OUTLINE = null;
+    let MAT_SMILE = null;
+    let MAT_SUTURE = null;
     let toonGradMapCache = null;
+
+    // 均勻視角空間法線外擴描邊著色器（確保骨骼在任何縮放比例下輪廓線粗細一致且滑順）
+    function createOutlineMaterial(colorHex, thickness, opacity = 1.0) {
+      const isTrans = opacity < 0.999;
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(colorHex) },
+          uThickness: { value: thickness },
+          uOpacity: { value: opacity }
+        },
+        vertexShader: `
+          uniform float uThickness;
+          void main() {
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vec3 mvNormal = normalize(normalMatrix * normal);
+            mvPos.xyz += mvNormal * uThickness;
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          void main() {
+            gl_FragColor = vec4(uColor, uOpacity);
+          }
+        `,
+        side: THREE.BackSide,
+        transparent: isTrans,
+        depthWrite: !isTrans
+      });
+    }
+
+    // 身體外殼菲涅爾輪廓著色器（中心通透不擋骨頭，外緣描出銳利發光或深色人體線條）
+    function createShellFresnelMaterial() {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(0xe0f2fe) },
+          uRimColor: { value: new THREE.Color(0x7dd3fc) },
+          uBaseOpacity: { value: 0.08 },
+          uRimOpacity: { value: 0.80 }
+        },
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          void main() {
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNormal = normalize(normalMatrix * normal);
+            vViewPos = mvPos.xyz;
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform vec3 uRimColor;
+          uniform float uBaseOpacity;
+          uniform float uRimOpacity;
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          void main() {
+            vec3 n = normalize(vNormal);
+            vec3 v = normalize(-vViewPos);
+            float baseDot = max(0.001, 1.0 - max(0.0, dot(n, v)));
+            float fresnel = pow(baseDot, 1.85);
+            vec3 col = mix(uColor, uRimColor, fresnel);
+            float alpha = clamp(uBaseOpacity + fresnel * uRimOpacity, 0.0, 0.92);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.FrontSide
+      });
+    }
 
     function createToonGradientMap() {
       if (toonGradMapCache) return toonGradMapCache;
@@ -1981,22 +2082,48 @@
       const gradMap = createToonGradientMap();
       MAT_BONE_DEFAULT = new THREE.MeshToonMaterial({ color: 0xf8f3e6, gradientMap: gradMap, emissive: 0x000000, emissiveIntensity: 0 });
       MAT_BONE_ACTIVE = new THREE.MeshToonMaterial({ color: 0xfbbf24, gradientMap: gradMap, emissive: 0xf59e0b, emissiveIntensity: 0.34 });
-      MAT_BONE_DIM = new THREE.MeshToonMaterial({ color: 0xdbeafe, gradientMap: gradMap, transparent: true, opacity: 0.25, depthWrite: false });
-      MAT_MUSCLE_DEFAULT = new THREE.MeshToonMaterial({ color: 0xfda4af, gradientMap: gradMap, transparent: true, opacity: 0.22, depthWrite: false });
+      MAT_BONE_DIM = new THREE.MeshToonMaterial({ color: 0xcbd5e1, gradientMap: gradMap, transparent: true, opacity: 0.34, depthWrite: false });
+      MAT_MUSCLE_DEFAULT = new THREE.MeshToonMaterial({ color: 0xfda4af, gradientMap: gradMap, transparent: true, opacity: 0.28, depthWrite: false });
       MAT_MUSCLE_ACTIVE = new THREE.MeshToonMaterial({ color: 0xe11d48, gradientMap: gradMap, emissive: 0xbe123c, emissiveIntensity: 0.26, transparent: true, opacity: 0.72, depthWrite: false });
-      MAT_SHELL = new THREE.MeshToonMaterial({ color: 0xfde2c4, gradientMap: gradMap, transparent: true, opacity: 0.14, depthWrite: false });
+      MAT_SHELL = createShellFresnelMaterial();
+
+      // 骨骼卡通描邊材質（平滑曲面使用法線外擴 Shader，方塊骨骼使用微放大 BackSide 避免接角裂開）
+      MAT_OUTLINE_BONE = createOutlineMaterial(0x020617, 0.0019, 1.0);
+      MAT_OUTLINE_ACTIVE = createOutlineMaterial(0xfef08a, 0.0031, 1.0);
+      MAT_OUTLINE_DIM = createOutlineMaterial(0x94a3b8, 0.0013, 0.30);
+      MAT_OUTLINE_BOX_BONE = new THREE.MeshBasicMaterial({ color: 0x020617, side: THREE.BackSide });
+      MAT_OUTLINE_BOX_ACTIVE = new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.BackSide });
+      MAT_OUTLINE_BOX_DIM = new THREE.MeshBasicMaterial({ color: 0x94a3b8, side: THREE.BackSide, transparent: true, opacity: 0.28, depthWrite: false });
+      MAT_HAIR_OUTLINE = createOutlineMaterial(0x020617, 0.0032, 1.0);
+      MAT_SMILE = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+      MAT_SUTURE = new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.85 });
 
       boneColorMats = {};
       Object.keys(BONE_META).forEach(id => {
         const c = new THREE.Color(BONE_META[id].color);
-        boneColorMats[id] = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap, emissive: c, emissiveIntensity: 0.04 });
+        boneColorMats[id] = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap, emissive: c, emissiveIntensity: 0.05 });
       });
 
       muscleColorMats = {};
       Object.keys(MUSCLE_META).forEach(id => {
         const c = new THREE.Color(MUSCLE_META[id].color);
-        muscleColorMats[id] = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap, emissive: c, emissiveIntensity: 0.08, transparent: true, opacity: 0.65, depthWrite: false });
+        muscleColorMats[id] = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap, emissive: c, emissiveIntensity: 0.10, transparent: true, opacity: 0.65, depthWrite: false });
       });
+    }
+
+    // 為單一骨骼網格附加卡通外框描邊（不加入 pickableMeshes，避免干擾點擊拾取）
+    function attachBoneOutline(mesh, id, boxDims = null) {
+      let outMesh;
+      if (boxDims) {
+        const [w, h, d] = boxDims;
+        outMesh = new THREE.Mesh(new THREE.BoxGeometry(w + 0.004, h + 0.004, d + 0.004), MAT_OUTLINE_BOX_BONE);
+        boneOutlineEntries.push({ mesh: outMesh, id, isBox: true });
+      } else {
+        outMesh = new THREE.Mesh(mesh.geometry, MAT_OUTLINE_BONE);
+        boneOutlineEntries.push({ mesh: outMesh, id, isBox: false });
+      }
+      mesh.add(outMesh);
+      return outMesh;
     }
 
     function registerMesh(mesh, kind, id) {
@@ -2029,6 +2156,9 @@
       cap1.position.y = len / 2;
       const cap2 = new THREE.Mesh(new THREE.SphereGeometry(rEnd || rMid * 1.35, 12, 10), mat);
       cap2.position.y = -len / 2;
+      attachBoneOutline(shaft, id);
+      attachBoneOutline(cap1, id);
+      attachBoneOutline(cap2, id);
       grp.add(shaft, cap1, cap2);
       registerMesh(shaft, 'bone', id);
       registerMesh(cap1, 'bone', id);
@@ -2036,47 +2166,43 @@
       parent.add(grp);
     }
 
-    // 工具：在兩點間建立可愛圓潤紡錘形肌肉束
-    function addMuscleBelly(parent, id, p1, p2, rx, rz, curveOffset = [0, 0, 0]) {
+    // 工具：在兩點間繪製圓潤的卡通紡錘肌腹（rWidth 寬度、rDepth 厚度）
+    function addMuscleBelly(parent, id, p1, p2, rWidth, rDepth) {
       const v1 = new THREE.Vector3(...p1);
       const v2 = new THREE.Vector3(...p2);
+      const dir = new THREE.Vector3().subVectors(v2, v1);
+      const len = Math.max(0.015, dir.length());
       const mid = v1.clone().add(v2).multiplyScalar(0.5);
-      mid.x += curveOffset[0];
-      mid.y += curveOffset[1];
-      mid.z += curveOffset[2];
-      const len = v1.distanceTo(v2);
-      const geo = new THREE.SphereGeometry(1, 14, 12);
       const mat = muscleColorMats[id] || MAT_MUSCLE_DEFAULT;
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.scale.set(rx, Math.max(0.015, len * 0.56), rz);
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 12), mat);
+      mesh.scale.set(rWidth, len * 0.54, rDepth !== undefined ? rDepth : rWidth);
       mesh.position.copy(mid);
-      const dir = new THREE.Vector3().subVectors(v2, v1).normalize();
-      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
       registerMesh(mesh, 'muscle', id);
       parent.add(mesh);
+      return mesh;
     }
 
-    // 建立地板 3D 方位羅盤（文字貼圖標明 FRONT / BACK / L / R）
-    function buildFloorCompass() {
-      const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 512;
-      const ctx = c.getContext('2d');
+    // 繪製／重繪地板 3D 方位羅盤（自動配合深色棚／淺灰棚高對比顯示）
+    function drawFloorCompass(theme) {
+      if (!floorCanvas) return;
+      const isDark = theme === 'dark';
+      const ctx = floorCanvas.getContext('2d');
       ctx.clearRect(0, 0, 512, 512);
 
-      // 柔和底圓
-      const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 240);
-      grad.addColorStop(0, 'rgba(14, 165, 233, 0.20)');
-      grad.addColorStop(0.78, 'rgba(14, 165, 233, 0.08)');
-      grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+      // 柔和底圓 + 人物腳底站立陰影
+      const grad = ctx.createRadialGradient(256, 256, 24, 256, 256, 240);
+      grad.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.26)' : 'rgba(15, 23, 42, 0.16)');
+      grad.addColorStop(0.75, isDark ? 'rgba(56, 189, 248, 0.08)' : 'rgba(2, 132, 199, 0.10)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(256, 256, 240, 0, Math.PI * 2);
       ctx.fill();
 
       // 外圈虛線環
-      ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = isDark ? 'rgba(125, 211, 252, 0.62)' : 'rgba(15, 23, 42, 0.42)';
+      ctx.lineWidth = 4.5;
       ctx.setLineDash([12, 10]);
       ctx.beginPath();
       ctx.arc(256, 256, 195, 0, Math.PI * 2);
@@ -2084,7 +2210,7 @@
       ctx.setLineDash([]);
 
       // 方向箭頭指正面 (+Z => 下方 256,470)
-      ctx.fillStyle = '#0284c7';
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
       ctx.beginPath();
       ctx.moveTo(256, 468);
       ctx.lineTo(234, 434);
@@ -2095,30 +2221,43 @@
       ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#0369a1';
+      ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
       ctx.fillText('正面 FRONT', 256, 405);
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
       ctx.fillText('背面 BACK', 256, 100);
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.fillText('右 R', 78, 256);
       ctx.fillText('左 L', 434, 256);
 
-      const tex = new THREE.CanvasTexture(c);
+      if (floorTex) floorTex.needsUpdate = true;
+    }
+
+    // 建立地板 3D 方位羅盤
+    function buildFloorCompass() {
+      floorCanvas = document.createElement('canvas');
+      floorCanvas.width = 512;
+      floorCanvas.height = 512;
+      floorTex = new THREE.CanvasTexture(floorCanvas);
+      drawFloorCompass(state.viewportTheme);
       const disc = new THREE.Mesh(
         new THREE.PlaneGeometry(1.18, 1.18),
-        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+        new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false })
       );
       disc.rotation.x = -Math.PI / 2;
       disc.position.y = 0.002;
       scene.add(disc);
     }
 
-    // 建構可愛卡通 3D 骨架、肌肉與透明皮膚外殼
+    // 建構可愛卡通 3D 骨架、肌肉與菲涅爾輪廓皮膚外殼
     function buildCartoonAnatomy() {
       const skel = new THREE.Group();
       const musc = new THREE.Group();
       bodyShellGroup = new THREE.Group();
       skullSuturesGroup = new THREE.Group();
       oiGroup = new THREE.Group();
+      bodyShellGroup.renderOrder = 3;
+      musc.renderOrder = 1;
+      skel.renderOrder = 0;
       scene.add(skel, musc, bodyShellGroup, skullSuturesGroup, oiGroup);
 
       const addBoxPart = (parent, kind, id, w, h, d, pos, rot = [0, 0, 0]) => {
@@ -2126,6 +2265,7 @@
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
         m.position.set(...pos);
         m.rotation.set(...rot);
+        if (kind === 'bone') attachBoneOutline(m, id, [w, h, d]);
         registerMesh(m, kind, id);
         parent.add(m);
         return m;
@@ -2136,6 +2276,7 @@
         m.scale.set(...scale);
         m.position.set(...pos);
         m.rotation.set(...rot);
+        if (kind === 'bone') attachBoneOutline(m, id);
         registerMesh(m, kind, id);
         parent.add(m);
         return m;
@@ -2161,15 +2302,15 @@
       const hyoidMesh = new THREE.Mesh(hyoidGeo, boneColorMats.hyoid);
       hyoidMesh.rotation.set(Math.PI / 2, 0, -Math.PI * 0.08);
       hyoidMesh.position.set(0, 1.44, 0.032);
+      attachBoneOutline(hyoidMesh, 'hyoid');
       registerMesh(hyoidMesh, 'bone', 'hyoid');
       skel.add(hyoidMesh);
 
-      // 細緻顱骨縫線（幫助分色視覺更清楚）
-      const sutureMat = new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45 });
-      const coronalArc = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.002, 6, 28, Math.PI), sutureMat);
+      // 細緻顱骨縫線（深黑高對比描邊，讓 10 塊頭骨邊界一目了然）
+      const coronalArc = new THREE.Mesh(new THREE.TorusGeometry(0.1165, 0.0028, 6, 28, Math.PI), MAT_SUTURE);
       coronalArc.position.set(0, 1.655, 0.015);
       coronalArc.rotation.x = -0.25;
-      const sagittalArc = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.002, 6, 24, Math.PI * 0.85), sutureMat);
+      const sagittalArc = new THREE.Mesh(new THREE.TorusGeometry(0.1165, 0.0028, 6, 24, Math.PI * 0.85), MAT_SUTURE);
       sagittalArc.position.set(0, 1.66, -0.015);
       sagittalArc.rotation.y = Math.PI / 2;
       skullSuturesGroup.add(coronalArc, sagittalArc);
@@ -2214,6 +2355,7 @@
         rib.scale.set(rx, rz, 1);
         rib.rotation.set(Math.PI / 2 + 0.10, 0, Math.PI * 0.64);
         rib.position.set(0, y, 0.01);
+        attachBoneOutline(rib, 'ribs');
         registerMesh(rib, 'bone', 'ribs');
         skel.add(rib);
       }
@@ -2338,63 +2480,148 @@
       });
 
       // ==================== 可愛卡通透明皮膚外殼 + 正面臉部/背面頭髮 ====================
-      const headShell = new THREE.Mesh(new THREE.SphereGeometry(0.145, 22, 18), MAT_SHELL);
+      const headShell = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 20), MAT_SHELL);
       headShell.scale.set(0.95, 1.05, 0.96);
       headShell.position.set(0, 1.618, 0.008);
       bodyShellGroup.add(headShell);
 
-      // 可愛耳朵
+      // 可愛耳朵與頸部輪廓（讓頭部與軀幹自然相連不懸空）
       [-1, 1].forEach(s => {
         const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), MAT_SHELL);
         ear.position.set(s * 0.132, 1.598, 0.005);
         bodyShellGroup.add(ear);
       });
+      const neckShell = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.14, 16), MAT_SHELL);
+      neckShell.position.set(0, 1.445, 0.005);
+      bodyShellGroup.add(neckShell);
 
-      // 正面超可愛大眼睛 + 閃亮瞳孔 + 腮紅 + 小圓鼻 + 微笑（一眼認出正面 +Z！）
+      // 正面超可愛大眼睛（加上白眼白襯底）+ 閃亮瞳孔 + 腮紅 + 小圓鼻 + 珊瑚微笑（深淺背景皆一眼認出正面！）
+      const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
       const eyeDarkMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       const eyeShineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const blushMat = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.72 });
+      const blushMat = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.78 });
       [-1, 1].forEach(s => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), eyeDarkMat);
-        eye.position.set(s * 0.048, 1.608, 0.134);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.023, 12, 10), scleraMat);
+        sclera.scale.set(1.0, 1.05, 0.55);
+        sclera.position.set(s * 0.048, 1.608, 0.128);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 10), eyeDarkMat);
+        eye.position.set(s * 0.048, 1.608, 0.138);
         const shine = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 8), eyeShineMat);
-        shine.position.set(s * 0.043, 1.615, 0.148);
+        shine.position.set(s * 0.043, 1.615, 0.150);
         const blush = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), blushMat);
         blush.scale.set(1.3, 0.65, 0.3);
-        blush.position.set(s * 0.072, 1.572, 0.122);
-        bodyShellGroup.add(eye, shine, blush);
+        blush.position.set(s * 0.072, 1.572, 0.124);
+        bodyShellGroup.add(sclera, eye, shine, blush);
       });
       const cuteNose = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 8), MAT_SHELL);
       cuteNose.position.set(0, 1.582, 0.148);
-      const smileGeo = new THREE.TorusGeometry(0.022, 0.004, 8, 14, Math.PI);
-      const smileMesh = new THREE.Mesh(smileGeo, eyeDarkMat);
+      const smileGeo = new THREE.TorusGeometry(0.022, 0.0048, 8, 14, Math.PI);
+      const smileMesh = new THREE.Mesh(smileGeo, MAT_SMILE);
       smileMesh.rotation.z = Math.PI;
-      smileMesh.position.set(0, 1.558, 0.136);
+      smileMesh.position.set(0, 1.558, 0.138);
       bodyShellGroup.add(cuteNose, smileMesh);
 
-      // 背面俏皮深色髮型罩 + 呆毛（一眼認出背面 -Z！）
-      const hairMat = new THREE.MeshToonMaterial({ color: 0x334155, gradientMap: createToonGradientMap(), transparent: true, opacity: 0.85 });
+      // 背面俏皮栗棕色髮型罩 + 呆毛 + 輪廓描邊（在深色與淺灰背景上都超清晰！）
+      const hairMat = new THREE.MeshToonMaterial({ color: 0x8c4f2b, gradientMap: createToonGradientMap(), transparent: true, opacity: 0.92 });
       const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.148, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
       hairCap.position.set(0, 1.622, -0.015);
       hairCap.rotation.x = -0.85;
+      hairCap.add(new THREE.Mesh(hairCap.geometry, MAT_HAIR_OUTLINE));
       const ahoge = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.068, 8), hairMat);
       ahoge.position.set(0, 1.785, -0.025);
       ahoge.rotation.set(-0.4, 0, 0.25);
+      ahoge.add(new THREE.Mesh(ahoge.geometry, MAT_HAIR_OUTLINE));
       bodyShellGroup.add(hairCap, ahoge);
 
-      // 軀幹與四肢卡通外殼
-      const torsoShell = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.56, 18), MAT_SHELL);
-      torsoShell.scale.set(1.08, 1, 0.72);
+      // 軀幹與四肢卡通外殼（補齊圓潤肩帽、手掌與腳部輪廓，全身剪影清楚自然）
+      const torsoShell = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.142, 0.56, 20), MAT_SHELL);
+      torsoShell.scale.set(1.12, 1, 0.76);
       torsoShell.position.set(0, 1.11, 0);
-      bodyShellGroup.add(torsoShell);
+      const pelvisShell = new THREE.Mesh(new THREE.SphereGeometry(0.150, 18, 14), MAT_SHELL);
+      pelvisShell.scale.set(1.08, 0.62, 0.78);
+      pelvisShell.position.set(0, 0.84, 0);
+      bodyShellGroup.add(torsoShell, pelvisShell);
       [-1, 1].forEach(s => {
-        const armS = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.036, 0.58, 12), MAT_SHELL);
-        armS.position.set(s * 0.238, 1.07, 0.005);
-        armS.rotation.z = s * 0.08;
-        const legS = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.050, 0.78, 14), MAT_SHELL);
+        const shCap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), MAT_SHELL);
+        shCap.position.set(s * 0.215, 1.325, 0);
+        const armS = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.038, 0.58, 14), MAT_SHELL);
+        armS.position.set(s * 0.242, 1.06, 0.006);
+        armS.rotation.z = s * 0.07;
+        const handCap = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), MAT_SHELL);
+        handCap.scale.set(0.88, 1.25, 0.58);
+        handCap.position.set(s * 0.266, 0.742, 0.018);
+        const legS = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.052, 0.78, 16), MAT_SHELL);
         legS.position.set(s * 0.095, 0.45, 0);
-        bodyShellGroup.add(armS, legS);
+        const footCap = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), MAT_SHELL);
+        footCap.scale.set(0.88, 0.56, 1.95);
+        footCap.position.set(s * 0.092, 0.032, 0.052);
+        bodyShellGroup.add(shCap, armS, handCap, legS, footCap);
       });
+    }
+
+    // 同步切換 3D 攝影棚背景主題（深色高對比棚 vs 中性淺灰棚）
+    function applyViewportTheme() {
+      const isDark = state.viewportTheme !== 'light';
+      const container = document.getElementById('threeContainer');
+      if (container) {
+        container.classList.toggle('viewport-bg', isDark);
+        container.classList.toggle('viewport-bg-light', !isDark);
+      }
+      const btn = document.getElementById('toggleViewportThemeBtn');
+      if (btn) {
+        btn.textContent = isDark ? '🌓 背景：深色棚' : '☀️ 背景：淺灰棚';
+        btn.className = isDark
+          ? 'px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 text-xs font-extrabold transition'
+          : 'px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-400 text-xs font-extrabold transition';
+      }
+
+      if (!scene) return;
+
+      // 調整四點打光強度讓骨骼立體感清晰
+      if (hemiLight) hemiLight.intensity = isDark ? 1.05 : 0.90;
+      if (keyLight) keyLight.intensity = isDark ? 0.85 : 0.72;
+      if (fillLight) {
+        fillLight.color.setHex(isDark ? 0xbae6fd : 0xf1f5f9);
+        fillLight.intensity = isDark ? 0.55 : 0.42;
+      }
+      if (rimLight) {
+        rimLight.color.setHex(isDark ? 0xfef9c3 : 0xffffff);
+        rimLight.intensity = isDark ? 0.72 : 0.46;
+      }
+
+      // 更新身體外殼菲涅爾邊框色與非焦點骨骼/描邊色
+      if (MAT_SHELL && MAT_SHELL.uniforms) {
+        MAT_SHELL.uniforms.uColor.value.setHex(isDark ? 0xe0f2fe : 0xfde2c4);
+        MAT_SHELL.uniforms.uRimColor.value.setHex(isDark ? 0x7dd3fc : 0x0f172a);
+      }
+      if (MAT_BONE_DIM) {
+        MAT_BONE_DIM.color.setHex(isDark ? 0xcbd5e1 : 0x475569);
+        MAT_BONE_DIM.opacity = isDark ? 0.34 : 0.28;
+      }
+      if (MAT_OUTLINE_BONE) {
+        MAT_OUTLINE_BONE.uniforms.uColor.value.setHex(isDark ? 0x020617 : 0x0f172a);
+        MAT_OUTLINE_BONE.uniforms.uThickness.value = isDark ? 0.0019 : 0.0023;
+      }
+      if (MAT_OUTLINE_ACTIVE) {
+        MAT_OUTLINE_ACTIVE.uniforms.uColor.value.setHex(isDark ? 0xfef08a : 0x020617);
+        MAT_OUTLINE_ACTIVE.uniforms.uThickness.value = isDark ? 0.0031 : 0.0034;
+      }
+      if (MAT_OUTLINE_DIM) {
+        MAT_OUTLINE_DIM.uniforms.uColor.value.setHex(isDark ? 0x94a3b8 : 0x334155);
+        MAT_OUTLINE_DIM.uniforms.uOpacity.value = isDark ? 0.30 : 0.22;
+      }
+      if (MAT_OUTLINE_BOX_BONE) MAT_OUTLINE_BOX_BONE.color.setHex(isDark ? 0x020617 : 0x0f172a);
+      if (MAT_OUTLINE_BOX_ACTIVE) MAT_OUTLINE_BOX_ACTIVE.color.setHex(isDark ? 0xfef08a : 0x020617);
+      if (MAT_OUTLINE_BOX_DIM) {
+        MAT_OUTLINE_BOX_DIM.color.setHex(isDark ? 0x94a3b8 : 0x334155);
+        MAT_OUTLINE_BOX_DIM.opacity = isDark ? 0.28 : 0.22;
+      }
+      if (MAT_SMILE) MAT_SMILE.color.setHex(isDark ? 0xfb7185 : 0xe11d48);
+      if (MAT_BONE_DEFAULT) MAT_BONE_DEFAULT.color.setHex(isDark ? 0xf8f3e6 : 0xfbf6ea);
+
+      drawFloorCompass(state.viewportTheme);
+      labelPoolKey = '';
+      highlightItemOn3D(getCurrent3DItem(), false);
     }
 
     // 初始化 Three.js 引擎
@@ -2415,14 +2642,14 @@
       renderer.setSize(w, h);
 
       // 醫療攝影棚四點柔和打光
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.92));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 0.72);
+      hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
+      keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
       keyLight.position.set(2.5, 4.2, 3.5);
-      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.45);
+      fillLight = new THREE.DirectionalLight(0xbae6fd, 0.55);
       fillLight.position.set(-2.5, 2.0, 2.0);
-      const rimLight = new THREE.DirectionalLight(0xfffbeb, 0.48);
+      rimLight = new THREE.DirectionalLight(0xfef9c3, 0.72);
       rimLight.position.set(0, 2.5, -3.5);
-      scene.add(keyLight, fillLight, rimLight);
+      scene.add(hemiLight, keyLight, fillLight, rimLight);
 
       camState = {
         targetLook: new THREE.Vector3(0, 1.44, 0),
@@ -2554,6 +2781,7 @@
     // ==================== 左右外側折線引線標註系統 ====================
     let labelPoolKey = '';
     const labelTagMap = {};
+    const labelHaloMap = {};
     const labelLineMap = {};
     const labelDotMap = {};
 
@@ -2564,6 +2792,7 @@
       if (tags) tags.innerHTML = '';
       labelPoolKey = '';
       Object.keys(labelTagMap).forEach(k => delete labelTagMap[k]);
+      Object.keys(labelHaloMap).forEach(k => delete labelHaloMap[k]);
       Object.keys(labelLineMap).forEach(k => delete labelLineMap[k]);
       Object.keys(labelDotMap).forEach(k => delete labelDotMap[k]);
     }
@@ -2639,16 +2868,26 @@
       }
 
       const entries = getActiveLabelEntries();
-      const poolKey = entries.map(e => `${e.key}:${e.color}:${e.isTarget ? 1 : 0}`).join('|');
+      const poolKey = `${state.viewportTheme}|` + entries.map(e => `${e.key}:${e.color}:${e.isTarget ? 1 : 0}`).join('|');
       if (poolKey !== labelPoolKey) {
         clearLabelsOverlay();
         labelPoolKey = poolKey;
         const svgNS = 'http://www.w3.org/2000/svg';
+        const haloColor = state.viewportTheme === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(15,23,42,0.88)';
         entries.forEach(entry => {
+          // 襯底描邊線，讓彩色引線在任何深淺背景上都能清晰辨識
+          const halo = document.createElementNS(svgNS, 'polyline');
+          halo.setAttribute('fill', 'none');
+          halo.setAttribute('stroke', haloColor);
+          halo.setAttribute('stroke-width', entry.isTarget ? '4.8' : '3.8');
+          halo.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(halo);
+          labelHaloMap[entry.key] = halo;
+
           const line = document.createElementNS(svgNS, 'polyline');
           line.setAttribute('fill', 'none');
           line.setAttribute('stroke', entry.color);
-          line.setAttribute('stroke-width', entry.isTarget ? '2.2' : '1.4');
+          line.setAttribute('stroke-width', entry.isTarget ? '2.4' : '1.6');
           line.setAttribute('stroke-linejoin', 'round');
           svg.appendChild(line);
           labelLineMap[entry.key] = line;
@@ -2710,17 +2949,20 @@
       const drawSide = (list, isRight) => {
         const edgeX = isCompact ? 8 : 14;
         list.forEach(item => {
+          const halo = labelHaloMap[item.entry.key];
           const line = labelLineMap[item.entry.key];
           const dot = labelDotMap[item.entry.key];
           const tag = labelTagMap[item.entry.key];
           if (!line || !dot || !tag) return;
 
           if (!item.inFront) {
+            if (halo) halo.style.display = 'none';
             line.style.display = 'none';
             dot.style.display = 'none';
             tag.style.display = 'none';
             return;
           }
+          if (halo) halo.style.display = '';
           line.style.display = '';
           dot.style.display = '';
           tag.style.display = 'flex';
@@ -2738,10 +2980,16 @@
 
           dot.setAttribute('cx', item.anchorX.toFixed(1));
           dot.setAttribute('cy', item.anchorY.toFixed(1));
-          line.setAttribute('points', `${item.anchorX.toFixed(1)},${item.anchorY.toFixed(1)} ${elbowX.toFixed(1)},${item.labelY.toFixed(1)} ${endX.toFixed(1)},${item.labelY.toFixed(1)}`);
+          const pts = `${item.anchorX.toFixed(1)},${item.anchorY.toFixed(1)} ${elbowX.toFixed(1)},${item.labelY.toFixed(1)} ${endX.toFixed(1)},${item.labelY.toFixed(1)}`;
+          if (halo) {
+            halo.setAttribute('points', pts);
+            halo.setAttribute('stroke-dasharray', item.facingBack ? '4 3' : '');
+            halo.setAttribute('opacity', item.facingBack ? '0.45' : '0.88');
+          }
+          line.setAttribute('points', pts);
           line.setAttribute('stroke-dasharray', item.facingBack ? '4 3' : '');
-          line.setAttribute('opacity', item.facingBack ? '0.52' : '0.92');
-          tag.style.opacity = item.facingBack ? '0.78' : '1';
+          line.setAttribute('opacity', item.facingBack ? '0.62' : '0.96');
+          tag.style.opacity = item.facingBack ? '0.82' : '1';
         });
       };
 
@@ -2794,9 +3042,21 @@
         boneMeshes[id].forEach(mesh => { mesh.material = mat; });
       });
 
+      // 同步更新每塊骨骼的外框描邊（焦點骨加粗亮顯、非焦點淡出，接縫永遠清晰）
+      boneOutlineEntries.forEach(entry => {
+        const isAct = sp ? (sp.kind === 'bone' && sp.id === entry.id) : targetBones.has(entry.id);
+        if (focusOnly && !isAct) {
+          entry.mesh.material = entry.isBox ? MAT_OUTLINE_BOX_DIM : MAT_OUTLINE_DIM;
+        } else if (isAct) {
+          entry.mesh.material = entry.isBox ? MAT_OUTLINE_BOX_ACTIVE : MAT_OUTLINE_ACTIVE;
+        } else {
+          entry.mesh.material = entry.isBox ? MAT_OUTLINE_BOX_BONE : MAT_OUTLINE_BONE;
+        }
+      });
+
       const op = state.muscleOpacity / 100;
       MAT_MUSCLE_ACTIVE.opacity = Math.max(0.05, op);
-      MAT_MUSCLE_DEFAULT.opacity = Math.min(0.24, op * 0.28);
+      MAT_MUSCLE_DEFAULT.opacity = Math.min(0.28, op * 0.34);
 
       Object.keys(muscleMeshes).forEach(id => {
         const isAct = sp ? (sp.kind === 'muscle' && sp.id === id) : targetMuscles.has(id);
@@ -2805,10 +3065,10 @@
           mat = muscleColorMats[id];
           const baseColor = new THREE.Color(MUSCLE_META[id].color);
           if (sp) {
-            mat.color.copy(isAct ? baseColor : baseColor.clone().lerp(new THREE.Color(0xcbd5e1), 0.65));
-            mat.opacity = isAct ? Math.max(0.88, op) : Math.min(0.14, op * 0.2);
+            mat.color.copy(isAct ? baseColor : baseColor.clone().lerp(new THREE.Color(0xcbd5e1), 0.68));
+            mat.opacity = isAct ? Math.max(0.85, op) : Math.min(0.22, op * 0.25);
             mat.emissiveIntensity = isAct ? 0.38 : 0;
-            mat.depthWrite = isAct;
+            mat.depthWrite = isAct && op > 0.55;
           } else {
             mat.color.copy(baseColor);
             mat.opacity = isAct ? Math.max(0.12, op) : Math.min(0.55, op * 0.46);
@@ -2829,7 +3089,12 @@
       });
 
       const shellOp = state.shellOpacity / 100;
-      MAT_SHELL.opacity = shellOp;
+      if (MAT_SHELL && MAT_SHELL.uniforms) {
+        const isDark = state.viewportTheme !== 'light';
+        // 中心維持高度透明以防遮蔽骨骼，邊緣強化輪廓線確保身體形狀與背景清晰分離
+        MAT_SHELL.uniforms.uBaseOpacity.value = shellOp * (isDark ? 0.36 : 0.42);
+        MAT_SHELL.uniforms.uRimOpacity.value = shellOp > 0.01 ? Math.min(0.92, 0.50 + shellOp * 1.1) : 0;
+      }
       if (bodyShellGroup) bodyShellGroup.visible = shellOp > 0.01;
 
       clearOIGroup();
@@ -3780,7 +4045,7 @@
         }
         state.colorCodedMode = true;
         state.muscleOpacity = 85;
-        state.shellOpacity = 10;
+        state.shellOpacity = 18;
         state.showLabels = true;
         state.labelMode = 'both';
         state.showOI = true;
@@ -3906,16 +4171,22 @@
         showToast('已切換為「純看分色骨骼」');
       });
       onId('presetBothBtn', 'click', () => {
-        state.colorCodedMode = true; state.muscleOpacity = 65; state.shellOpacity = 14;
+        state.colorCodedMode = true; state.muscleOpacity = 65; state.shellOpacity = 20;
         state.showLabels = true; state.labelMode = 'bone'; state.spotlightPart = null;
         syncSlidersUI(); refresh3DView(false);
         showToast('已切換為「骨肉兼看」');
       });
       onId('presetMusclesBtn', 'click', () => {
-        state.colorCodedMode = true; state.muscleOpacity = 92; state.shellOpacity = 8;
+        state.colorCodedMode = true; state.muscleOpacity = 92; state.shellOpacity = 12;
         state.showLabels = true; state.labelMode = 'both'; state.spotlightPart = null;
         syncSlidersUI(); refresh3DView(false);
         showToast('已切換為「看分色肌肉」');
+      });
+      onId('toggleViewportThemeBtn', 'click', () => {
+        state.viewportTheme = state.viewportTheme === 'light' ? 'dark' : 'light';
+        saveState();
+        applyViewportTheme();
+        showToast(state.viewportTheme === 'dark' ? '已切換為「深色高對比棚」' : '已切換為「淺灰中性棚」');
       });
 
       onId('toggleAllLabelsBtn', 'click', () => {
@@ -4248,6 +4519,7 @@
       try {
         loadState();
         syncSlidersUI();
+        applyViewportTheme();
         bindEvents();
         renderHeaderStats();
         switchTab('explore');
@@ -4262,6 +4534,7 @@
       threeStarted = true;
       try {
         initThreeEngine();
+        applyViewportTheme();
         highlightItemOn3D(getCurrent3DItem(), true);
         renderActive3DControls();
         renderColorLegend();
